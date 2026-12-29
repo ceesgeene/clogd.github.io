@@ -1,0 +1,60 @@
+name: Pages
+
+# Builds the site from every release tag of clogd/clogd-spec, on every push and pull request.
+# Only main of clogd/clogd.github.io deploys. Run it by hand after a spec release; the weekly
+# run picks up a release that was missed.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  text:
+    name: Text
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx run editorconfig-checker
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: clogd/clogd-spec
+          path: clogd-spec
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run build.py --spec clogd-spec --out _site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy
+    if: >-
+      github.repository == 'clogd/clogd.github.io' && github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request'
+    needs: [text, build]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
