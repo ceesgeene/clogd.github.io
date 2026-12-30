@@ -6,8 +6,9 @@ the [specification](https://github.com/clogd/clogd-spec), each at `spec/<major>.
 ## How it is built
 
 `build.py` reads a clone of `clogd/clogd-spec` and builds each minor version from its highest
-`vX.Y.Z` tag: the chapters as HTML, `grammar.ebnf`, `schema.json` (whose `$id` is that
-address) and the conformance vectors. `spec/` redirects to the newest version. The landing
+`vX.Y.Z` tag: the chapters as HTML, `grammar.ebnf`, and the conformance files at their
+repository paths: `conformance/vectors.schema.json` and `conformance/vectors/`. A schema is
+also written to the address its `$id` gives, so 0.1's `spec/0.1/schema.json` keeps working. `spec/` redirects to the newest version. The landing
 page is `site/index.md`; `site/style.css` styles every page.
 
 ```bash

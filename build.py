@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import re
 import shutil
 import subprocess
@@ -28,6 +29,10 @@ ROOT = Path(__file__).resolve().parent
 REPO = "https://github.com/clogd/clogd-spec"
 TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
+SITE = "https://clogd.github.io/"
+SCHEMA = "vectors.schema.json"
+# The schema's path in the repository: conformance/schema.json until 0.1, then its current name.
+SCHEMAS = {"../conformance/schema.json", f"../conformance/{SCHEMA}"}
 
 md = (
     MarkdownIt("commonmark", {"html": False, "typographer": False})
@@ -68,8 +73,8 @@ def links(text: str, tag: str) -> str:
             return f"]({page}.html{fragment})"
         if "/" not in path:
             return m.group(0)  # copied next to the pages, such as grammar.ebnf
-        if path == "../conformance/schema.json":
-            return "](schema.json)"
+        if path in SCHEMAS:
+            return f"](conformance/{SCHEMA}{fragment})"
         path = path.removeprefix("../")
         kind = "tree" if path.endswith("/") else "blob"
         return f"]({REPO}/{kind}/{tag}/{path}{fragment})"
@@ -131,15 +136,24 @@ def build_version(
             page(f"{title(text)} · CLOGD {minor}", md.render(text), base="../../", nav=nav)
         )
 
-    for path, dest in [
-        ("spec/grammar.ebnf", "grammar.ebnf"),
-        ("conformance/schema.json", "schema.json"),
-    ]:
-        (target / dest).write_text(git(spec, "show", f"{tag}:{path}"))
-    (target / "vectors").mkdir()
+    (target / "grammar.ebnf").write_text(git(spec, "show", f"{tag}:spec/grammar.ebnf"))
+
+    # The conformance files at their repository paths, with the schema under its current name.
+    vectors = target / "conformance" / "vectors"
+    vectors.mkdir(parents=True)
     for f in files:
         if f.startswith("conformance/vectors/"):
-            (target / "vectors" / Path(f).name).write_text(git(spec, "show", f"{tag}:{f}"))
+            (vectors / Path(f).name).write_text(git(spec, "show", f"{tag}:{f}"))
+    schema = next(
+        git(spec, "show", f"{tag}:{p.removeprefix('../')}")
+        for p in sorted(SCHEMAS, key=len, reverse=True)
+        if git(spec, "ls-tree", "--name-only", tag, p.removeprefix("../"))
+    )
+    (target / "conformance" / SCHEMA).write_text(schema)
+    # Also at the address its $id gives, which released packages keep (0.1: spec/0.1/schema.json).
+    own = json.loads(schema).get("$id", "")
+    if own.startswith(SITE) and not (out / own.removeprefix(SITE)).exists():
+        (out / own.removeprefix(SITE)).write_text(schema)
 
 
 def main() -> None:
