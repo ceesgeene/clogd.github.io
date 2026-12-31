@@ -17,13 +17,18 @@ stays at its own address, `clogd.github.io/spec/<version>/`.
 
 ## Implementations
 
-| Language | Repository |
-| --- | --- |
-| Go | [clogd-go](https://github.com/clogd/clogd-go) |
-| Java | [clogd-java](https://github.com/clogd/clogd-java) |
-| JavaScript | [clogd-js](https://github.com/clogd/clogd-js) |
-| PHP | [clogd-php](https://github.com/clogd/clogd-php) |
-| Python | [clogd-python](https://github.com/clogd/clogd-python) |
-| Rust | [clogd-rust](https://github.com/clogd/clogd-rust) |
+Each implements every profile of CLOGD 0.2.
+
+| Language | Install | Repository |
+| --- | --- | --- |
+| Go | `go get github.com/clogd/clogd-go` | [clogd-go](https://github.com/clogd/clogd-go) |
+| Java | `io.github.clogd:clogd` (Maven Central) | [clogd-java](https://github.com/clogd/clogd-java) |
+| JavaScript | `npm install @clogd/extended` | [clogd-js](https://github.com/clogd/clogd-js) |
+| PHP | `composer require clogd/extended` | [clogd-php](https://github.com/clogd/clogd-php) |
+| Python | `pip install clogd` | [clogd-python](https://github.com/clogd/clogd-python) |
+| Rust | `cargo add clogd` | [clogd-rust](https://github.com/clogd/clogd-rust) |
+
+Integrations with logging libraries: `log/slog` (Go), `logging` (Python) and the `log` crate (Rust)
+come with their implementation; more follow.
 
 Questions, ideas and contributions are welcome on [GitHub](https://github.com/clogd).
